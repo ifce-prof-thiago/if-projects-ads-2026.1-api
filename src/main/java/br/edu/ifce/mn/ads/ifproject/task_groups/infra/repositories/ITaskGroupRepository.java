@@ -9,6 +9,7 @@ import java.util.UUID;
 
 public interface ITaskGroupRepository {
     UUID persist(UUID id);
+    UUID restore(UUID id);
     UUID persist(ICreateColumn.CreateColumnInput input);
     UUID persist(UUID id, IRenameColumn.RenameColumnInput input );
     UUID delete(UUID id);
@@ -20,7 +21,7 @@ public interface ITaskGroupRepository {
     void incrementPositions(UUID boardId, Long newPosition, Long oldPosition);
     void decrementPositions(UUID boardId, Long newPosition, Long oldPosition);
 
-    List<IFindTaskGroupsByBoard.TaskGroupItem> findByBoardId(UUID boardId);
+    List<IFindTaskGroupsByBoard.TaskGroupItem> findByBoardId(UUID boardId, boolean archived);
 
 
 }

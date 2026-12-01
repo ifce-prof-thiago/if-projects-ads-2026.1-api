@@ -7,7 +7,7 @@ public interface IFindTaskGroupsByBoard {
 
     FindTaskGroupsByBoardOutput execute(FindTaskGroupsByBoardInput input);
 
-    record FindTaskGroupsByBoardInput(UUID boardId) {
+    record FindTaskGroupsByBoardInput(UUID boardId, boolean archived) {
     }
 
     record FindTaskGroupsByBoardOutput(List<TaskGroupItem> taskGroups) {
