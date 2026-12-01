@@ -5,6 +5,8 @@ import br.edu.ifce.mn.ads.ifproject.task.domain.usecase.archived.IArchivedTask;
 import br.edu.ifce.mn.ads.ifproject.task.domain.usecase.create.ICreateTask;
 import br.edu.ifce.mn.ads.ifproject.task.domain.usecase.delete.IDeleteTask;
 import br.edu.ifce.mn.ads.ifproject.task.domain.usecase.list.IListTasksByTaskGroup;
+import br.edu.ifce.mn.ads.ifproject.task.domain.usecase.move.IMoveTask;
+import br.edu.ifce.mn.ads.ifproject.task.domain.usecase.moveGroup.IMoveTaskToTaskGroup;
 import br.edu.ifce.mn.ads.ifproject.task.domain.usecase.update.IUpdateTask;
 import br.edu.ifce.mn.ads.ifproject.task.domain.usecase.update.TaskResponse;
 import br.edu.ifce.mn.ads.ifproject.task.domain.usecase.update.UpdateTaskRequest;
@@ -26,14 +28,18 @@ public class TaskController {
     private final IArchivedTask archivedTask;
     private final IDeleteTask deleteTask;
     private final IListTasksByTaskGroup listTasksByTaskGroup;
+    private final IMoveTask moveTask;
+    private final IMoveTaskToTaskGroup moveTaskToTaskGroup;
 
-    public TaskController(ICreateTask createTask, IUpdateTask updateTask, IActivateTask activateTask, IArchivedTask archivedTask, IDeleteTask deleteTask, IListTasksByTaskGroup listTasksByTaskGroup) {
+    public TaskController(ICreateTask createTask, IUpdateTask updateTask, IActivateTask activateTask, IArchivedTask archivedTask, IDeleteTask deleteTask, IListTasksByTaskGroup listTasksByTaskGroup, IMoveTask moveTask, IMoveTaskToTaskGroup moveTaskToTaskGroup) {
         this.createTask = createTask;
         this.updateTask = updateTask;
         this.activateTask = activateTask;
         this.archivedTask = archivedTask;
         this.deleteTask = deleteTask;
         this.listTasksByTaskGroup = listTasksByTaskGroup;
+        this.moveTask = moveTask;
+        this.moveTaskToTaskGroup = moveTaskToTaskGroup;
     }
 
     @GetMapping
@@ -70,6 +76,22 @@ public class TaskController {
     ) {
         var response = updateTask.execute(id, request);
         return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/{id}/move")
+    public ResponseEntity<TaskResponse> move(
+            @PathVariable UUID id,
+            @Valid @RequestBody IMoveTask.MoveTaskInput request
+    ) {
+        return ResponseEntity.ok(moveTask.execute(id, request));
+    }
+
+    @PatchMapping("/{id}/task-group")
+    public ResponseEntity<TaskResponse> moveToTaskGroup(
+            @PathVariable UUID id,
+            @Valid @RequestBody IMoveTaskToTaskGroup.MoveTaskToTaskGroupInput request
+    ) {
+        return ResponseEntity.ok(moveTaskToTaskGroup.execute(id, request));
     }
 
     @DeleteMapping("/{id}")
