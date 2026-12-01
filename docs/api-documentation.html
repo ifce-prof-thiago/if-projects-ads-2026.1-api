@@ -342,7 +342,7 @@
 │   ├── <span class="dir">projects/</span>                          <span class="cm"># 13 endpoints · /api/v1/projects</span>
 │   ├── <span class="dir">boards/</span>                            <span class="cm"># 6 endpoints · /api/v1/boards</span>
 │   ├── <span class="dir">task/</span>                              <span class="cm"># 4 endpoints · /api/v1/tasks</span>
-│   ├── <span class="dir">task_groups/</span>                       <span class="cm"># 5 endpoints · /api/v1/task-groups</span>
+│   ├── <span class="dir">task_groups/</span>                       <span class="cm"># 6 endpoints · /api/v1/task-groups</span>
 │   └── <span class="dir">subtasks/</span>                          <span class="cm"># 7 endpoints · /api/v1/subtasks</span>
 └── <span class="dir">resources/</span>
     ├── application.yaml
@@ -1086,12 +1086,13 @@ PATCH /api/v1/tasks/{id}/activate  → 204</code></pre>
 
     <!-- ===================== TASK GROUPS ===================== -->
     <section id="task_groups">
-      <h2>Task groups <span class="badge info">5 endpoints</span> <a class="anchor" href="#task_groups">#</a></h2>
+      <h2>Task groups <span class="badge info">6 endpoints</span> <a class="anchor" href="#task_groups">#</a></h2>
       <p class="lead">Prefixo: <code class="inline">/api/v1/task-groups</code> · Controller: <code class="inline">TaskGroupController</code></p>
 
       <table>
         <thead><tr><th style="width:90px">Método</th><th>Rota</th><th>Descrição</th></tr></thead>
         <tbody>
+          <tr><td><span class="method m-get">GET</span></td><td><code>/api/v1/task-groups/board/{boardId}</code></td><td>Lista colunas ativas do quadro por posição</td></tr>
           <tr><td><span class="method m-post">POST</span></td><td><code>/api/v1/task-groups</code></td><td>Cria coluna</td></tr>
           <tr><td><span class="method m-patch">PATCH</span></td><td><code>/api/v1/task-groups/{task_group_id}/rename</code></td><td>Renomeia coluna</td></tr>
           <tr><td><span class="method m-patch">PATCH</span></td><td><code>/api/v1/task-groups/{task_group_id}/move</code></td><td>Move/reordena coluna</td></tr>
@@ -1099,6 +1100,23 @@ PATCH /api/v1/tasks/{id}/activate  → 204</code></pre>
           <tr><td><span class="method m-delete">DELETE</span></td><td><code>/api/v1/task-groups/{task_group_id}</code></td><td>Exclui coluna (cascata) · retorna <code>{id}</code></td></tr>
         </tbody>
       </table>
+
+      <div class="endpoint" data-search="get task-groups listar colunas por quadro">
+        <header>
+          <span class="method m-get">GET</span>
+          <span class="path">/api/v1/task-groups/board/{boardId}</span>
+          <span class="title">Listar colunas do quadro</span>
+        </header>
+        <div class="body">
+          <pre><code>GET /api/v1/task-groups/board/{boardId}
+→ 200 {
+  "taskGroups": [
+    { "id": "a1b2c3d4-...", "boardId": "d4e5f6a7-...", "name": "A Fazer", "position": 0, "isArchived": false }
+  ]
+}</code></pre>
+          <p class="muted">Retorna apenas colunas ativas, ordenadas por <code class="inline">position</code>.</p>
+        </div>
+      </div>
 
       <div class="endpoint" data-search="post task-groups criar coluna">
         <header>
@@ -1528,7 +1546,7 @@ PostgreSQL (Flyway: V1, V2, V3)</code></pre>
           <tr><td>1</td><td><code>auth</code> / users</td><td>JWT (access + refresh), login/refresh, BCrypt com migração MD5, CRUD de usuários</td><td><span class="badge ok">implementado</span></td></tr>
           <tr><td>2</td><td><code>boards</code></td><td>CRUD, duplicação, listagem por projeto</td><td><span class="badge ok">implementado</span></td></tr>
           <tr><td>3</td><td><code>tasks</code></td><td>Criação, atualização, arquivamento</td><td><span class="badge ok">implementado</span></td></tr>
-          <tr><td>4</td><td><code>task-groups</code></td><td>Colunas: criar, renomear, mover, arquivar, excluir</td><td><span class="badge ok">implementado</span></td></tr>
+          <tr><td>4</td><td><code>task-groups</code></td><td>Colunas: listar, criar, renomear, mover, arquivar, excluir</td><td><span class="badge ok">implementado</span></td></tr>
           <tr><td>5</td><td><code>subtasks</code></td><td>CRUD, toggle e conversão em tarefa (contrato unificado)</td><td><span class="badge ok">implementado</span></td></tr>
           <tr><td>6</td><td><code>projects</code></td><td>Projetos, membros, papéis, arquivamento, transferência</td><td><span class="badge ok">implementado</span></td></tr>
         </tbody>
