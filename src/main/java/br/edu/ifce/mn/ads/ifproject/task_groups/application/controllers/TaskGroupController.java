@@ -5,13 +5,14 @@ import br.edu.ifce.mn.ads.ifproject.task_groups.domain.usecases.create.ICreateCo
 import br.edu.ifce.mn.ads.ifproject.task_groups.domain.usecases.delete.IDeleteColumn;
 import br.edu.ifce.mn.ads.ifproject.task_groups.domain.usecases.findByBoard.IFindTaskGroupsByBoard;
 import br.edu.ifce.mn.ads.ifproject.task_groups.domain.usecases.move.IMoveColumn;
+import br.edu.ifce.mn.ads.ifproject.task_groups.domain.usecases.restore.IRestoreTaskGroup;
 import br.edu.ifce.mn.ads.ifproject.task_groups.domain.usecases.update.IRenameColumn;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/v1/task-groups")
+    @RequestMapping("/api/v1/task-groups")
 public class TaskGroupController {
 
     private final IArchiveTask archiveTask;
@@ -20,21 +21,31 @@ public class TaskGroupController {
     private final IDeleteColumn deleteColumn;
     private final IMoveColumn moveColumn;
     private final IFindTaskGroupsByBoard findTaskGroupsByBoard;
+    private final IRestoreTaskGroup restoreTaskGroup;
 
-    public TaskGroupController(IArchiveTask archiveTask, ICreateColumn createColumn, IRenameColumn renameColumn, IDeleteColumn deleteColumn, IMoveColumn moveColumn, IFindTaskGroupsByBoard findTaskGroupsByBoard) {
+    public TaskGroupController(IArchiveTask archiveTask, ICreateColumn createColumn, IRenameColumn renameColumn, IDeleteColumn deleteColumn, IMoveColumn moveColumn, IFindTaskGroupsByBoard findTaskGroupsByBoard, IRestoreTaskGroup restoreTaskGroup) {
         this.archiveTask = archiveTask;
         this.createColumn = createColumn;
         this.renameColumn = renameColumn;
         this.deleteColumn = deleteColumn;
         this.moveColumn = moveColumn;
         this.findTaskGroupsByBoard = findTaskGroupsByBoard;
+        this.restoreTaskGroup = restoreTaskGroup;
     }
 
     @GetMapping("/board/{boardId}")
     public IFindTaskGroupsByBoard.FindTaskGroupsByBoardOutput getByBoardId(
-            @PathVariable UUID boardId
+            @PathVariable UUID boardId,
+            @RequestParam(defaultValue = "false") boolean archived
     ) {
-        return findTaskGroupsByBoard.execute(new IFindTaskGroupsByBoard.FindTaskGroupsByBoardInput(boardId));
+        return findTaskGroupsByBoard.execute(new IFindTaskGroupsByBoard.FindTaskGroupsByBoardInput(boardId, archived));
+    }
+
+    @PatchMapping("{task_group_id}/restore")
+    public IRestoreTaskGroup.RestoreTaskGroupOutput restore(
+            @PathVariable("task_group_id") UUID id
+    ) {
+        return restoreTaskGroup.execute(id);
     }
 
     @PatchMapping("{task_group_id}/archive")

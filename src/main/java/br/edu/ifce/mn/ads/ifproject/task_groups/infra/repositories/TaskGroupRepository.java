@@ -30,6 +30,13 @@ public class TaskGroupRepository implements  ITaskGroupRepository{
     }
 
     @Override
+    public UUID restore(UUID id) {
+        final var SQL = "UPDATE task_groups SET is_archived = false WHERE id = ?";
+        db.sql(SQL).param(id).update();
+        return id;
+    }
+
+    @Override
     public UUID persist(ICreateColumn.CreateColumnInput input) {
         final var SQL = """
             INSERT INTO task_groups(name, position, board_id) VALUES
@@ -132,16 +139,17 @@ public class TaskGroupRepository implements  ITaskGroupRepository{
     }
 
     @Override
-    public List<IFindTaskGroupsByBoard.TaskGroupItem> findByBoardId(UUID boardId) {
+    public List<IFindTaskGroupsByBoard.TaskGroupItem> findByBoardId(UUID boardId, boolean archived) {
         final var SQL = """
                 SELECT id, board_id, name, position, is_archived
                 FROM task_groups
-                WHERE board_id = ? AND is_archived IS FALSE
+                WHERE board_id = ? AND is_archived = ?
                 ORDER BY position
                 """;
 
         return db.sql(SQL)
                 .param(boardId)
+                .param(archived)
                 .query((rs, rowNum) -> new IFindTaskGroupsByBoard.TaskGroupItem(
                         rs.getObject("id", UUID.class),
                         rs.getObject("board_id", UUID.class),

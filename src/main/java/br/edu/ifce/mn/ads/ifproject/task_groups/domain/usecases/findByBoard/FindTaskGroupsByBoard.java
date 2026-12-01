@@ -14,6 +14,6 @@ public class FindTaskGroupsByBoard implements IFindTaskGroupsByBoard {
 
     @Override
     public FindTaskGroupsByBoardOutput execute(FindTaskGroupsByBoardInput input) {
-        return new FindTaskGroupsByBoardOutput(repository.findByBoardId(input.boardId()));
+        return new FindTaskGroupsByBoardOutput(repository.findByBoardId(input.boardId(), input.archived()));
     }
 }
