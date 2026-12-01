@@ -1,12 +1,14 @@
 package br.edu.ifce.mn.ads.ifproject.task.application.controller;
 
-import br.edu.ifce.mn.ads.ifproject.task.domain.model.Task;
 import br.edu.ifce.mn.ads.ifproject.task.domain.usecase.activate.IActivateTask;
 import br.edu.ifce.mn.ads.ifproject.task.domain.usecase.archived.IArchivedTask;
 import br.edu.ifce.mn.ads.ifproject.task.domain.usecase.create.ICreateTask;
+import br.edu.ifce.mn.ads.ifproject.task.domain.usecase.delete.IDeleteTask;
+import br.edu.ifce.mn.ads.ifproject.task.domain.usecase.list.IListTasksByTaskGroup;
 import br.edu.ifce.mn.ads.ifproject.task.domain.usecase.update.IUpdateTask;
 import br.edu.ifce.mn.ads.ifproject.task.domain.usecase.update.TaskResponse;
 import br.edu.ifce.mn.ads.ifproject.task.domain.usecase.update.UpdateTaskRequest;
+import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,27 +24,39 @@ public class TaskController {
     private final IUpdateTask updateTask;
     private final IActivateTask activateTask;
     private final IArchivedTask archivedTask;
+    private final IDeleteTask deleteTask;
+    private final IListTasksByTaskGroup listTasksByTaskGroup;
 
-    public TaskController(ICreateTask createTask, IUpdateTask updateTask, IActivateTask activateTask,  IArchivedTask archivedTask) {
+    public TaskController(ICreateTask createTask, IUpdateTask updateTask, IActivateTask activateTask, IArchivedTask archivedTask, IDeleteTask deleteTask, IListTasksByTaskGroup listTasksByTaskGroup) {
         this.createTask = createTask;
         this.updateTask = updateTask;
         this.activateTask = activateTask;
         this.archivedTask = archivedTask;
+        this.deleteTask = deleteTask;
+        this.listTasksByTaskGroup = listTasksByTaskGroup;
+    }
+
+    @GetMapping
+    public ResponseEntity<java.util.List<TaskResponse>> listByTaskGroup(
+            @RequestParam UUID taskGroupId,
+            @RequestParam(defaultValue = "false") boolean archived
+    ) {
+        return ResponseEntity.ok(listTasksByTaskGroup.execute(taskGroupId, archived));
     }
 
     @PostMapping
-    public ResponseEntity<Void> create(@RequestBody Task request) {
-        createTask.execute(request);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+    public ResponseEntity<TaskResponse> create(@Valid @RequestBody ICreateTask.CreateTaskInput request) {
+        var response = createTask.execute(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(new TaskResponse(response));
     }
 
-    @PatchMapping("/{id}/activate")
+    @PatchMapping({"/{id}/activate", "/{id}/restore"})
     public ResponseEntity<Void> activate(@PathVariable UUID id) {
         activateTask.execute(id);
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/{id}/archived")
+    @PatchMapping({"/{id}/archived", "/{id}/archive"})
     public ResponseEntity<Void> archived(@PathVariable UUID id) {
         archivedTask.execute(id);
         return ResponseEntity.noContent().build();
@@ -52,10 +66,16 @@ public class TaskController {
     @PutMapping("/{id}")
     public ResponseEntity<TaskResponse> update(
             @PathVariable UUID id,
-            @RequestBody UpdateTaskRequest request
+            @Valid @RequestBody UpdateTaskRequest request
     ) {
         var response = updateTask.execute(id, request);
         return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        deleteTask.execute(id);
+        return ResponseEntity.noContent().build();
     }
 
 }

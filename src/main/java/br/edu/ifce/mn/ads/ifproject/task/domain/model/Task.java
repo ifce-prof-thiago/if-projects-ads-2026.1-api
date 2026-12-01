@@ -34,13 +34,12 @@ public class Task implements Persistable<UUID> {
         this.isArchived = false;
     }
 
-    public void update(String title,String description) {
-        if (title != null) {
-            this.title = title;
-        }
-        if (description != null) {
-            this.description = description;
-        }
+    public void update(String title, String description, String priority, UUID assigneeId, LocalDateTime dueDate) {
+        this.title = title;
+        this.description = description;
+        this.priority = priority;
+        this.assigneeId = assigneeId;
+        this.dueDate = dueDate;
     }
 
     public Task(UUID id, UUID taskGroupId, UUID creatorId, UUID assigneeId, String title, String description, String priority, Integer position, LocalDateTime dueDate, LocalDateTime createdAt) {
