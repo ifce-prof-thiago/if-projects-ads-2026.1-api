@@ -16,6 +16,8 @@ public interface IBoardRepository {
 
     UUID update(UUID id, IUpdateBoard.UpdateBoardInput input);
 
+    UUID updateColor(UUID id, String colorHex);
+
     List<IFindBoardsByProject.BoardItem> findByProjectId(UUID projectId);
 
     boolean exists(UUID id);

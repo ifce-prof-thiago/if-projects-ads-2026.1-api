@@ -7,6 +7,8 @@ import br.edu.ifce.mn.ads.ifproject.boards.domain.usecases.commands.duplicate.ID
 import br.edu.ifce.mn.ads.ifproject.boards.domain.usecases.commands.findBoardsByProject.IFindBoardsByProject;
 import br.edu.ifce.mn.ads.ifproject.boards.domain.usecases.commands.read.IReadBoard;
 import br.edu.ifce.mn.ads.ifproject.boards.domain.usecases.commands.update.IUpdateBoard;
+import br.edu.ifce.mn.ads.ifproject.boards.domain.usecases.commands.update.IUpdateBoardColor;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,6 +21,7 @@ public class BoardController {
     private final ICreateBoard createBoard;
     private final IReadBoard readBoard;
     private final IUpdateBoard updateBoard;
+    private final IUpdateBoardColor updateBoardColor;
     private final IFindBoardsByProject findByProject;
     private final IDeleteBoard deleteBoard;
 //    private final IArchiveBoard archiveBoard;
@@ -27,6 +30,7 @@ public class BoardController {
     public BoardController(ICreateBoard createBoard,
                            IReadBoard readBoard,
                            IUpdateBoard updateBoard,
+                           IUpdateBoardColor updateBoardColor,
                            IFindBoardsByProject findByProject,
                            IDeleteBoard deleteBoard,
 //                           IArchiveBoard archiveBoard,
@@ -35,6 +39,7 @@ public class BoardController {
         this.createBoard = createBoard;
         this.readBoard = readBoard;
         this.updateBoard = updateBoard;
+        this.updateBoardColor = updateBoardColor;
         this.findByProject = findByProject;
         this.deleteBoard = deleteBoard;
 //        this.archiveBoard = archiveBoard;
@@ -57,6 +62,14 @@ public class BoardController {
     @PatchMapping(value = "/{id}")
     public IUpdateBoard.UpdateBoardOutput patch(@PathVariable UUID id, @RequestBody IUpdateBoard.UpdateBoardInput input) {
         return updateBoard.execute(id, input);
+    }
+
+    @PatchMapping(value = "/{id}/color")
+    public IUpdateBoardColor.UpdateBoardColorOutput updateColor(
+            @PathVariable UUID id,
+            @Valid @RequestBody IUpdateBoardColor.UpdateBoardColorInput input
+    ) {
+        return updateBoardColor.execute(id, input);
     }
 
     @GetMapping(value = "/project/{projectId}")

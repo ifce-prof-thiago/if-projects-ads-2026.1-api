@@ -59,6 +59,18 @@ public class BoardRepository implements IBoardRepository{
     }
 
     @Override
+    public UUID updateColor(UUID id, String colorHex) {
+        final var SQL = "UPDATE boards SET color_hex = ? WHERE id = (?)";
+
+        db.sql(SQL)
+                .param(colorHex)
+                .param(id)
+                .update();
+
+        return id;
+    }
+
+    @Override
     public List<IFindBoardsByProject.BoardItem> findByProjectId(UUID projectId) {
 
         final var SQL = "SELECT id, name, color_hex, is_archived FROM boards WHERE project_id = (?) AND is_archived is false";
