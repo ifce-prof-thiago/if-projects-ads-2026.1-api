@@ -17,10 +17,11 @@ public class CreateUser implements ICreateUser {
 
     @Override
     public CreateUserOutput execute(CreateUserInput input) {
-
-        final var id = repository.persist(input, passwordEncoder.encode(input.password()));
-
-        return new CreateUserOutput(id);
+        final var id = repository.createUser(
+                input.username(),
+                input.email(),
+                passwordEncoder.encode(input.password())
+        );
+        return new CreateUserOutput(id, input.username(), input.email());
     }
-
 }

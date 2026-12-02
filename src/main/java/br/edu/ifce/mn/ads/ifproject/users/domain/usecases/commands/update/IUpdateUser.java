@@ -1,6 +1,5 @@
 package br.edu.ifce.mn.ads.ifproject.users.domain.usecases.commands.update;
 
-import br.edu.ifce.mn.ads.ifproject.users.domain.models.Username;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import org.springframework.validation.annotation.Validated;
@@ -13,7 +12,7 @@ public interface IUpdateUser {
     UpdateUserOutput execute(UUID id, @Valid UpdateUserInput input);
 
     record UpdateUserInput(
-            @Username String username,
+            String username,
             @Email String email
     ) {
     }

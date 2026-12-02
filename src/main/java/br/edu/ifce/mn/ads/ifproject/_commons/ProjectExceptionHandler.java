@@ -32,17 +32,12 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Handler único da API. Todo erro sai no formato
- * {status, error, message, timestamp, validationErrors?}.
- */
 @RestControllerAdvice
 public class ProjectExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(ProjectExceptionHandler.class);
 
     // ---- 404 ----
-
     @ExceptionHandler({
             ProjectNotFoundException.class,
             MemberNotFoundException.class,
@@ -59,7 +54,6 @@ public class ProjectExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     // ---- 409 ----
-
     @ExceptionHandler({
             ProjectAlreadyArchivedException.class,
             ProjectNotArchivedException.class,
@@ -72,30 +66,28 @@ public class ProjectExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(DuplicateKeyException.class)
     public ResponseEntity<Object> handle(DuplicateKeyException ex) {
-        return buildResponse(HttpStatus.CONFLICT, "Registro duplicado");
+        return buildResponse(HttpStatus.CONFLICT, "Registro duplicado: Este item já existe no sistema.");
     }
 
     // ---- 422 ----
-
     @ExceptionHandler({CannotRemoveOwnerException.class, CannotTransferToNonMemberException.class})
     public ResponseEntity<Object> handleUnprocessable(RuntimeException ex) {
-        return buildResponse(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage());
+        return buildResponse(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage());
     }
 
     // ---- 403 ----
-
     @ExceptionHandler(InsufficientPermissionException.class)
     public ResponseEntity<Object> handle(InsufficientPermissionException ex) {
         return buildResponse(HttpStatus.FORBIDDEN, ex.getMessage());
     }
 
     // ---- 400 ----
-
     @ExceptionHandler({BadRequestException.class, BusinessRuleException.class})
     public ResponseEntity<Object> handleBadRequest(RuntimeException ex) {
         return buildResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
+    // O ÚNICO HANDLER PARA INTEGRIDADE DE DADOS (O outro foi removido do final)
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Object> handle(DataIntegrityViolationException ex) {
         log.warn("Violação de integridade: {}", ex.getMostSpecificCause().getMessage());
@@ -137,7 +129,6 @@ public class ProjectExceptionHandler extends ResponseEntityExceptionHandler {
         return buildResponse(HttpStatus.BAD_REQUEST, "Valor inválido");
     }
 
-    // Demais exceções do Spring MVC (405, 404 de rota, 415, tipo de parâmetro, header faltando...)
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(
             Exception ex, Object body, HttpHeaders headers, HttpStatusCode statusCode, WebRequest request) {
@@ -149,7 +140,6 @@ public class ProjectExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     // ---- 500 ----
-
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Object> handleUnexpected(Exception ex) {
         log.error("Erro não tratado", ex);

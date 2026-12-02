@@ -1,4 +1,4 @@
-package br.edu.ifce.mn.ads.ifproject._commons;
+package br.edu.ifce.mn.ads.ifproject._commons; // Verifique se o pacote é este mesmo no seu projeto
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -17,18 +17,13 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Lê o header X-User-Id e disponibiliza o usuário logado via {@link UserLogged}.
- * Header ausente ou com UUID inválido → 401 em JSON.
- */
 @Component
 public class UserLoggedFilter extends OncePerRequestFilter {
 
     public static final String HEADER = "X-User-Id";
-
     private static final AntPathMatcher MATCHER = new AntPathMatcher();
 
-    // Rotas que não exigem X-User-Id (qualquer método).
+    // Rotas que não exigem X-User-Id
     private static final List<String> PUBLIC_PATHS = List.of(
             "/api/v1/public", "/api/v1/public/**",
             "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**",
@@ -43,8 +38,12 @@ public class UserLoggedFilter extends OncePerRequestFilter {
         if (HttpMethod.OPTIONS.matches(method)) return true; // preflight CORS
         if (PUBLIC_PATHS.stream().anyMatch(p -> MATCHER.match(p, path))) return true;
 
-        // Cadastro e "login simulado" acontecem antes de o front conhecer o id do usuário.
+        // Cadastro acontece antes de o front conhecer o id do usuário.
         if (HttpMethod.POST.matches(method) && path.equals("/api/v1/users")) return true;
+        
+        // 👇 CORREÇÃO: Libera a rota de login para não exigir o X-User-Id
+        if (HttpMethod.POST.matches(method) && path.equals("/api/v1/auth/login")) return true;
+
         return HttpMethod.GET.matches(method) && path.equals("/api/v1/users/search");
     }
 

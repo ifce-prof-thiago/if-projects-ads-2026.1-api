@@ -22,13 +22,17 @@ public class SubtaskRepository implements ISubtaskRepository {
     }
 
     public void criar(SubtarefaDTOinput dto) {
-        String sql = "INSERT INTO subtasks (id, task_id, description, position, is_completed, created_at) " +
-                "VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = """
+                INSERT INTO subtasks (id, task_id, description, position, is_completed, created_at)
+                VALUES (?, ?, ?, COALESCE(?, (SELECT COALESCE(MAX(position), -1) + 1
+                                              FROM subtasks WHERE task_id = ?)), ?, ?)
+                """;
         jdbc.update(sql,
                 UUID.randomUUID(),
                 dto.getTaskId(),
                 dto.getTexto(),
                 dto.getPosicao(),
+                dto.getTaskId(),
                 false,
                 Timestamp.from(Instant.now()));
     }

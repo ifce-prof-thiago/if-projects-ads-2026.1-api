@@ -6,6 +6,9 @@ import br.edu.ifce.mn.ads.ifproject.users.infra.repositories.IUserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.UUID;
 
 @Component
@@ -27,7 +30,9 @@ public class UpdateUserPassword implements IUpdateUserPassword {
         if (!oldPasswordMatches(id, currentHash, input.oldPassword())) {
             throw new BadRequestException("Senha atual incorreta");
         }
-        repository.updatePasswordHash(id, passwordEncoder.encode(input.newPassword()));
+        if (!repository.updatePasswordHash(id, passwordEncoder.encode(input.newPassword()))) {
+            throw new NotFoundException("User not found: " + id);
+        }
         return new UpdateUserPasswordOutput(id);
     }
 
@@ -39,7 +44,21 @@ public class UpdateUserPassword implements IUpdateUserPassword {
         if (currentHash.startsWith("$2")) {
             return passwordEncoder.matches(oldPassword, currentHash);
         }
-        return repository.legacyMd5Matches(id, oldPassword);
+        return md5(oldPassword).equalsIgnoreCase(currentHash);
+    }
+
+    private String md5(String value) {
+        try {
+            byte[] digest = MessageDigest.getInstance("MD5")
+                    .digest(value.getBytes(StandardCharsets.UTF_8));
+            StringBuilder hash = new StringBuilder(digest.length * 2);
+            for (byte b : digest) {
+                hash.append(String.format("%02x", b & 0xff));
+            }
+            return hash.toString();
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("MD5 algorithm is unavailable", e);
+        }
     }
 
 }

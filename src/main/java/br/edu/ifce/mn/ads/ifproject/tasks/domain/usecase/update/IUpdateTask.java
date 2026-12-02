@@ -1,7 +1,8 @@
 package br.edu.ifce.mn.ads.ifproject.tasks.domain.usecase.update;
 
+import br.edu.ifce.mn.ads.ifproject.tasks.domain.model.Task;
 import java.util.UUID;
 
 public interface IUpdateTask {
-    TaskResponse execute(UUID id, UpdateTaskRequest request);
+    Task execute(UUID id, Task taskDetails);
 }

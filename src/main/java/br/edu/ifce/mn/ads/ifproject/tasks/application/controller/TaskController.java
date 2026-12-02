@@ -1,81 +1,111 @@
 package br.edu.ifce.mn.ads.ifproject.tasks.application.controller;
 
-import br.edu.ifce.mn.ads.ifproject.tasks.domain.model.Task;
-import br.edu.ifce.mn.ads.ifproject.tasks.domain.usecase.activate.IActivateTask;
-import br.edu.ifce.mn.ads.ifproject.tasks.domain.usecase.archived.IArchivedTask;
-import br.edu.ifce.mn.ads.ifproject.tasks.domain.usecase.create.ICreateTask;
-import br.edu.ifce.mn.ads.ifproject.tasks.domain.usecase.find.IFindTask;
-import br.edu.ifce.mn.ads.ifproject.tasks.domain.usecase.move.IMoveTask;
-import br.edu.ifce.mn.ads.ifproject.tasks.domain.usecase.update.IUpdateTask;
-import br.edu.ifce.mn.ads.ifproject.tasks.domain.usecase.update.TaskResponse;
-import br.edu.ifce.mn.ads.ifproject.tasks.domain.usecase.update.UpdateTaskRequest;
+import br.edu.ifce.mn.ads.ifproject.tasks.application.dto.TaskRequest;
+import br.edu.ifce.mn.ads.ifproject.tasks.application.dto.TaskResponse;
+import br.edu.ifce.mn.ads.ifproject.tasks.application.dto.CalendarTaskResponse;
+import br.edu.ifce.mn.ads.ifproject.tasks.application.dto.WeeklyActivityDetailsResponse;
+import br.edu.ifce.mn.ads.ifproject.tasks.application.dto.WeeklyActivitiesResponse;
+import br.edu.ifce.mn.ads.ifproject.tasks.application.dto.WeeklyActivityResponse;
+import br.edu.ifce.mn.ads.ifproject.tasks.application.services.TaskService;
 
-import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
+import java.util.List;
+import java.time.LocalDate;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import org.springframework.format.annotation.DateTimeFormat;
 
 @RestController
-@RequestMapping("/task")
-public class    TaskController {
+@RequestMapping("/api/v1")
+public class TaskController {
 
-    private final ICreateTask createTask;
-    private final IUpdateTask updateTask;
-    private final IActivateTask activateTask;
-    private final IArchivedTask archivedTask;
-    private final IFindTask findTask;
-    private final IMoveTask moveTask;
+    public record MoveTaskRequest(UUID taskGroupId, String status) {}
 
-    public TaskController(ICreateTask createTask, IUpdateTask updateTask, IActivateTask activateTask, IArchivedTask archivedTask,
-                          IFindTask findTask, IMoveTask moveTask) {
-        this.createTask = createTask;
-        this.updateTask = updateTask;
-        this.activateTask = activateTask;
-        this.archivedTask = archivedTask;
-        this.findTask = findTask;
-        this.moveTask = moveTask;
+    private final TaskService service;
+
+    public TaskController(TaskService service) {
+        this.service = service;
     }
 
-    @PatchMapping("/{id}/move")
-    public IMoveTask.MoveTaskOutput move(@PathVariable UUID id, @RequestBody IMoveTask.MoveTaskInput input) {
-        return moveTask.execute(id, input);
+    @PostMapping("/task")
+    public ResponseEntity<TaskResponse> create(@RequestBody TaskRequest request) {
+        var task = service.create(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(new TaskResponse(task));
     }
 
-    @GetMapping("/{id}")
-    public IFindTask.TaskDetailResponse get(@PathVariable UUID id) {
-        return findTask.execute(id);
-    }
-
-    public record CreateTaskResponse(UUID id) {
-    }
-
-    @PostMapping
-    public ResponseEntity<CreateTaskResponse> create(@RequestBody @Valid Task request) {
-        final var task = createTask.execute(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(new CreateTaskResponse(task.getId()));
-    }
-
-    @PatchMapping("/{id}/activate")
-    public ResponseEntity<Void> activate(@PathVariable UUID id) {
-        activateTask.execute(id);
-        return ResponseEntity.noContent().build();
-    }
-
-    @PatchMapping("/{id}/archived")
-    public ResponseEntity<Void> archived(@PathVariable UUID id) {
-        archivedTask.execute(id);
-        return ResponseEntity.noContent().build();
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<TaskResponse> update(
-            @PathVariable UUID id,
-            @RequestBody @Valid UpdateTaskRequest request
-    ) {
-        var response = updateTask.execute(id, request);
+    // ESSA É A ROTA QUE ESTAVA FALTANDO (O CULPADO PELO ERRO 404 NO F5)
+    @GetMapping("/projects/{projectId}/task")
+    public ResponseEntity<List<TaskResponse>> findByProject(@PathVariable UUID projectId) {
+        var tasks = service.findByProject(projectId);
+        var response = tasks.stream().map(TaskResponse::new).collect(Collectors.toList());
         return ResponseEntity.ok(response);
     }
 
+    @PutMapping("/task/{id}")
+    public ResponseEntity<TaskResponse> update(@PathVariable UUID id, @RequestBody TaskRequest request) {
+        var task = service.update(id, request);
+        return ResponseEntity.ok(new TaskResponse(task));
+    }
+
+    @DeleteMapping("/task/{id}")
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        service.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping({"/task/{id}/archive", "/task/{id}/archived"})
+    public ResponseEntity<Void> archive(@PathVariable UUID id) {
+        service.archive(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/task/{id}/activate")
+    public ResponseEntity<Void> activate(@PathVariable UUID id) {
+        service.activate(id);
+        return ResponseEntity.noContent().build();
+    }
+
+     @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<String> handleIllegalArgument(IllegalArgumentException ex) {
+        // Retorna o código 400 com a mensagem de erro que o TaskService gerou
+        return ResponseEntity.badRequest().body(ex.getMessage());
+    }
+
+
+     @GetMapping("/dashboard/weekly-activity")
+    public ResponseEntity<List<WeeklyActivityResponse>> getWeeklyActivity() {
+        return ResponseEntity.ok(service.getWeeklyActivity());
+    }
+
+    @GetMapping("/dashboard/weekly-activities")
+    public ResponseEntity<List<WeeklyActivitiesResponse>> getWeeklyActivities() {
+        return ResponseEntity.ok(service.getWeeklyActivities());
+    }
+
+    @GetMapping("/dashboard/weekly-activities/{date}")
+    public ResponseEntity<WeeklyActivityDetailsResponse> getWeeklyActivityDetails(
+            @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return ResponseEntity.ok(service.getWeeklyActivityDetails(date));
+    }
+
+    @GetMapping("/dashboard/calendar")
+    public ResponseEntity<List<CalendarTaskResponse>> getCalendarTasks() {
+        return ResponseEntity.ok(service.getCalendarTasks());
+    }
+
+       @PatchMapping("/task/{id}/move")
+    public ResponseEntity<Void> move(@PathVariable UUID id, @RequestBody MoveTaskRequest request) {
+        service.move(id, request.taskGroupId(), request.status());
+        return ResponseEntity.noContent().build();
+
+    }
+
+        @GetMapping("/dashboard/stats")
+    public ResponseEntity<br.edu.ifce.mn.ads.ifproject.tasks.application.dto.DashboardStatsResponse> getDashboardStats() {
+        return ResponseEntity.ok(service.getDashboardStats());
+    }
+
+    
 }

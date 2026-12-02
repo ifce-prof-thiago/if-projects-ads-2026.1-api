@@ -24,7 +24,7 @@ public class FindProjectByIdAndUserId implements IFindProjectByIdAndUserId {
         final var userId = UserLogged.id();
         return repository.findById(projectId, userId).orElseThrow(() -> new ProjectNotFoundException(projectId));
 
-        // TODO: RI8 — verificar se requester é membro quando P2 entregar IProjectMemberRepository
+        
         // memberRepository.findRole(projectId, requesterId)
         //         .orElseThrow(() -> new InsufficientPermissionException());
 

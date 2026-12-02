@@ -1,26 +1,26 @@
 package br.edu.ifce.mn.ads.ifproject.users.domain.usecases.commands.create;
 
-import br.edu.ifce.mn.ads.ifproject.users.domain.models.Password;
-import br.edu.ifce.mn.ads.ifproject.users.domain.models.Username;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
-import org.springframework.validation.annotation.Validated;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
-@Validated
+import java.util.UUID;
+
 public interface ICreateUser {
 
-    CreateUserOutput execute(@Valid CreateUserInput input);
-
     record CreateUserInput(
-            @Username String username,
-            @Email String email,
-            @Password String password
+            @NotBlank @Size(max = 50) String username,
+            @NotBlank @Email @Size(max = 100) String email,
+            @NotBlank @Size(min = 6, max = 72) String password
     ) {
     }
 
     record CreateUserOutput(
-            java.util.UUID id
+            UUID id,
+            String username,
+            String email
     ) {
     }
 
+    CreateUserOutput execute(CreateUserInput input);
 }

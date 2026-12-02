@@ -17,7 +17,7 @@ public class UpdateUser implements IUpdateUser {
 
     @Override
     public UpdateUserOutput execute(UUID id, UpdateUserInput input) {
-        if (!repository.update(id, input)) {
+        if (!repository.updateUser(id, input)) {
             throw new NotFoundException("User not found: " + id);
         }
         return new UpdateUserOutput(id);

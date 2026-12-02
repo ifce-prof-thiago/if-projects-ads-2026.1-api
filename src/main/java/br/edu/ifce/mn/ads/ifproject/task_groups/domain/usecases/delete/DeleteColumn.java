@@ -2,8 +2,6 @@ package br.edu.ifce.mn.ads.ifproject.task_groups.domain.usecases.delete;
 
 
 import br.edu.ifce.mn.ads.ifproject.task_groups.infra.repositories.ITaskGroupRepository;
-import br.edu.ifce.mn.ads.ifproject.users.domain.usecases.commands.activate.IActivateUser;
-import br.edu.ifce.mn.ads.ifproject.users.infra.repositories.IUserRepository;
 import org.springframework.stereotype.Component;
 
 import java.util.UUID;

@@ -1,131 +1,104 @@
 package br.edu.ifce.mn.ads.ifproject.tasks.domain.model;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
+
 import org.springframework.data.annotation.Id;
 import org.springframework.data.domain.Persistable;
 import org.springframework.data.relational.core.mapping.Table;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
-
-
 
 @Table("tasks")
 public class Task implements Persistable<UUID> {
     @Id
     private UUID id;
+    private UUID projectId; // Se no seu banco for project_id, este é o campo correto
     private UUID taskGroupId;
-    private UUID creatorId;
-    private UUID assigneeId;
-    @NotBlank(message = "title é obrigatório")
+    private UUID boardId;
     private String title;
     private String description;
-    @Pattern(regexp = "LOW|MEDIUM|HIGH", message = "priority deve ser LOW, MEDIUM ou HIGH")
-    private String priority; // 'LOW', 'MEDIUM', 'HIGH'
-    @NotNull(message = "position é obrigatório")
+    private String tag;
+    private String priority;
+    private String status;
     private Integer position;
     private LocalDateTime dueDate;
+    private String assigneeEmail;
+    private List<String> assigneeEmails = List.of();
     private Boolean isArchived;
     private LocalDateTime createdAt;
+    private Integer subtaskCount;
+    private Integer completedSubtaskCount;
 
     @org.springframework.data.annotation.Transient
     private boolean isNew = true;
 
-
-
     public Task() {
+        this.id = UUID.randomUUID();
         this.isArchived = false;
-    }
-    public void activate() {
-        this.isArchived = false;
-    }
-
-    public void update(String title,String description) {
-        if (title != null) {
-            this.title = title;
-        }
-        if (description != null) {
-            this.description = description;
-        }
+        this.createdAt = LocalDateTime.now();
+        this.position = 0;
     }
 
-    // null = não altera
-    public void update(String title, String description, String priority, UUID assigneeId, LocalDateTime dueDate) {
-        update(title, description);
-        if (priority != null) {
-            this.priority = priority;
-        }
-        if (assigneeId != null) {
-            this.assigneeId = assigneeId;
-        }
-        if (dueDate != null) {
-            this.dueDate = dueDate;
-        }
-    }
-
-    public Task(UUID id, UUID taskGroupId, UUID creatorId, UUID assigneeId, String title, String description, String priority, Integer position, LocalDateTime dueDate, LocalDateTime createdAt) {
-        this.id = id;
-        this.taskGroupId = taskGroupId;
-        this.creatorId = creatorId;
-        this.assigneeId = assigneeId;
-        this.title = title;
-        this.description = description;
-        this.priority = priority;
-        this.position = position;
-        this.dueDate = dueDate;
-        this.createdAt = createdAt;
-    }
-    @Override
-    public UUID getId() { return this.id; }
-
-    @Override
-    public boolean isNew() {
-        return this.isNew;
-    }
-    public void markAsNotNew() {
-        this.isNew = false;
-    }
-
+    @Override public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
+    
+    @Override
+    public boolean isNew() { return isNew; }
 
-    public String getTitle() { return title; }
-    public void setTitle(String title) { this.title = title; }
+    // ESSA ANOTAÇÃO É A CHAVE: Ela avisa ao Spring que, quando ele buscar
+    // a tarefa do banco de dados, ela NÃO é nova (então ele fará UPDATE e não INSERT).
+    @PostLoad
+    public void markAsNotNew() { this.isNew = false; }
 
-    public void archived(){
-        this.isArchived = true;
-    }
-
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-
-    public String getPriority() { return priority; }
-    public void setPriority(String priority) { this.priority = priority; }
-
-    public Integer getPosition() { return position; }
-    public void setPosition(Integer position) { this.position = position; }
-
-    public Boolean getIsArchived() { return isArchived; }
-    public void setIsArchived(Boolean archived) { isArchived = archived; }
+    // --- GETTERS E SETTERS ---
+    public UUID getProjectId() { return projectId; }
+    public void setProjectId(UUID projectId) { this.projectId = projectId; }
 
     public UUID getTaskGroupId() { return taskGroupId; }
     public void setTaskGroupId(UUID taskGroupId) { this.taskGroupId = taskGroupId; }
 
-    public UUID getCreatorId() { return creatorId; }
-    public void setCreatorId(UUID creatorId) { this.creatorId = creatorId; }
+    public UUID getBoardId() { return boardId; }
+    public void setBoardId(UUID boardId) { this.boardId = boardId; }
 
-    public UUID getAssigneeId() { return assigneeId; }
-    public void setAssigneeId(UUID assigneeId) { this.assigneeId = assigneeId; }
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
+
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+
+    public String getTag() { return tag; }
+    public void setTag(String tag) { this.tag = tag; }
+
+    public String getPriority() { return priority; }
+    public void setPriority(String priority) { this.priority = priority; }
+
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+
+    public Integer getPosition() { return position; }
+    public void setPosition(Integer position) { this.position = position; }
 
     public LocalDateTime getDueDate() { return dueDate; }
     public void setDueDate(LocalDateTime dueDate) { this.dueDate = dueDate; }
 
+    public String getAssigneeEmail() { return assigneeEmail; }
+    public void setAssigneeEmail(String assigneeEmail) { this.assigneeEmail = assigneeEmail; }
+
+    public List<String> getAssigneeEmails() { return assigneeEmails; }
+    public void setAssigneeEmails(List<String> assigneeEmails) {
+        this.assigneeEmails = assigneeEmails == null ? List.of() : List.copyOf(assigneeEmails);
+    }
+
+    public Boolean getIsArchived() { return isArchived; }
+    public void setIsArchived(Boolean archived) { isArchived = archived; }
+
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 
+    public Integer getSubtaskCount() { return subtaskCount; }
+    public void setSubtaskCount(Integer subtaskCount) { this.subtaskCount = subtaskCount; }
 
-
-
+    public Integer getCompletedSubtaskCount() { return completedSubtaskCount; }
+    public void setCompletedSubtaskCount(Integer completedSubtaskCount) {
+        this.completedSubtaskCount = completedSubtaskCount;
+    }
 }
-
-
-

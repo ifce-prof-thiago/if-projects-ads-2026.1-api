@@ -17,7 +17,9 @@ public class FindUser implements IFindUser {
 
     @Override
     public UserOutput execute(UUID id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new NotFoundException("User not found: " + id));
+        // CORREÇÃO: Usando o método específico que retorna o DTO UserOutput.
+        // Removido o cast desnecessário para CrudRepository e o cast inválido (UserOutput).
+        return repository.findUserOutputById(id)
+            .orElseThrow(() -> new NotFoundException("User not found: " + id));
     }
 }

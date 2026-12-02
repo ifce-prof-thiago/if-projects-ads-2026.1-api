@@ -60,6 +60,8 @@ public interface IProjectRepository {
             UUID id,
             String name,
             UUID ownerId,
-            LocalDateTime createdAt) {
+            LocalDateTime createdAt,
+            Long completedTaskCount,
+            Long totalTaskCount) {
     }
 }
