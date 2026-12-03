@@ -17,8 +17,17 @@ public class CreateTask implements ICreateTask {
     }
 
     @Override
-    public Task execute(Task task) {
+    public Task execute(CreateTaskRequest request, UUID creatorId) {
+        var task = new Task();
         task.setId(UUID.randomUUID());
+        task.setTaskGroupId(request.taskGroupId());
+        task.setCreatorId(creatorId);
+        task.setAssigneeId(request.assigneeId());
+        task.setTitle(request.title());
+        task.setDescription(request.description());
+        task.setPriority(request.priority() == null ? "MEDIUM" : request.priority());
+        task.setPosition(request.position() == null ? nextPosition(request.taskGroupId()) : request.position());
+        task.setDueDate(request.dueDate());
         task.setIsArchived(false);
         task.setCreatedAt(LocalDateTime.now());
 
@@ -27,5 +36,13 @@ public class CreateTask implements ICreateTask {
         savedTask.markAsNotNew();
 
         return savedTask;
+    }
+
+    private int nextPosition(UUID taskGroupId) {
+        return taskRepository.findByTaskGroupId(taskGroupId).stream()
+                .map(Task::getPosition)
+                .filter(position -> position != null)
+                .max(Integer::compareTo)
+                .orElse(-1) + 1;
     }
 }

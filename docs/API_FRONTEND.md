@@ -52,6 +52,33 @@ Envie o `accessToken` em todas as chamadas protegidas. Quando ele expirar, envie
 
 As IDs de usuários, projetos, quadros, grupos, tarefas e subtarefas são UUIDs.
 
+## Kanban persistido
+
+`GET /api/v1/boards/{boardId}` devolve o quadro completo, com `columns`,
+`tasks` e `subtasks`, todos ordenados por `position`. O quadro inclui `id` e
+as tarefas incluem `priority`, `assigneeId`, `dueDate`, `taskGroupId`,
+`position` e `isArchived`.
+
+Também é possível carregar por partes:
+
+- `GET /api/v1/task-groups/board/{boardId}` lista as colunas;
+- `GET /api/v1/tasks?taskGroupId={taskGroupId}` ou
+  `GET /api/v1/tasks/task-groups/{taskGroupId}` lista os cards;
+- `GET /api/v1/tasks/{taskId}` carrega um card pelo ID.
+
+Criação de tarefa: `POST /api/v1/tasks`. O usuário autenticado é gravado como
+`creatorId` e a resposta `201` contém o card persistido, incluindo seu UUID.
+O corpo aceita `taskGroupId`, `title`, `description`, `priority`, `position`,
+`assigneeId` e `dueDate`.
+
+Atualização: `PUT /api/v1/tasks/{taskId}` aceita `title`, `description`,
+`priority`, `assigneeId` e `dueDate`. Para mover/reordenar um card, use
+`PATCH /api/v1/tasks/{taskId}/move` com `taskGroupId` e `newPosition`; a
+operação reindexa as posições da origem e do destino em uma transação.
+
+Arquivamento de quadro: `PATCH /api/v1/boards/{boardId}/archive`. A operação
+propaga o arquivamento para suas colunas e tarefas.
+
 ## Subtarefas
 
 Criação: `POST /api/v1/subtasks`

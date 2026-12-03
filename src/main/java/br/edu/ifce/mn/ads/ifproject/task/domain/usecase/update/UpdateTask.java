@@ -21,7 +21,7 @@ public class UpdateTask implements IUpdateTask {
                 .orElseThrow(TaskNotFoundException::new);
         task.markAsNotNew();
 
-        task.update(request.title(), request.description());
+        task.update(request.title(), request.description(), request.priority(), request.assigneeId(), request.dueDate());
 
         taskRepository.save(task);
 
@@ -30,5 +30,4 @@ public class UpdateTask implements IUpdateTask {
     }
 
 }
-
 

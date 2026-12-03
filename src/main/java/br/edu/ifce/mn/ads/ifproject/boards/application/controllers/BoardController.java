@@ -4,6 +4,7 @@ import br.edu.ifce.mn.ads.ifproject._commons.UserLogged;
 import br.edu.ifce.mn.ads.ifproject.boards.domain.usecases.commands.create.ICreateBoard;
 import br.edu.ifce.mn.ads.ifproject.boards.domain.usecases.commands.delete.IDeleteBoard;
 import br.edu.ifce.mn.ads.ifproject.boards.domain.usecases.commands.duplicate.IDuplicateBoard;
+import br.edu.ifce.mn.ads.ifproject.boards.domain.usecases.commands.archive.IArchiveBoard;
 import br.edu.ifce.mn.ads.ifproject.boards.domain.usecases.commands.findBoardsByProject.IFindBoardsByProject;
 import br.edu.ifce.mn.ads.ifproject.boards.domain.usecases.commands.read.IReadBoard;
 import br.edu.ifce.mn.ads.ifproject.boards.domain.usecases.commands.update.IUpdateBoard;
@@ -21,7 +22,7 @@ public class BoardController {
     private final IUpdateBoard updateBoard;
     private final IFindBoardsByProject findByProject;
     private final IDeleteBoard deleteBoard;
-//    private final IArchiveBoard archiveBoard;
+    private final IArchiveBoard archiveBoard;
     private final IDuplicateBoard duplicateBoard;
 
     public BoardController(ICreateBoard createBoard,
@@ -29,7 +30,7 @@ public class BoardController {
                            IUpdateBoard updateBoard,
                            IFindBoardsByProject findByProject,
                            IDeleteBoard deleteBoard,
-//                           IArchiveBoard archiveBoard,
+                           IArchiveBoard archiveBoard,
                            IDuplicateBoard duplicateBoard
     ) {
         this.createBoard = createBoard;
@@ -37,7 +38,7 @@ public class BoardController {
         this.updateBoard = updateBoard;
         this.findByProject = findByProject;
         this.deleteBoard = deleteBoard;
-//        this.archiveBoard = archiveBoard;
+        this.archiveBoard = archiveBoard;
         this.duplicateBoard = duplicateBoard;
     }
 
@@ -70,12 +71,12 @@ public class BoardController {
         deleteBoard.execute(id, UserLogged.id());
     }
 
-//    @PatchMapping("{board_id}/archive")
-//    public IArchiveBoard.ArchiveBoardOutput patch(
-//            @PathVariable("board_id") UUID id
-//    ) {
-//        return archiveBoard.execute(id);
-//    }
+    @PatchMapping("{board_id}/archive")
+    public IArchiveBoard.ArchiveBoardOutput archive(
+            @PathVariable("board_id") UUID id
+    ) {
+        return archiveBoard.execute(id);
+    }
 
     @PostMapping(value = "/{id}/duplicate")
     @ResponseStatus(HttpStatus.CREATED)

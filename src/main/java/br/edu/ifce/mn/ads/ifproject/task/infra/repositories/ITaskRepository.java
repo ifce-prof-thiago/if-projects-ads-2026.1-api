@@ -16,6 +16,8 @@ public interface ITaskRepository extends ListCrudRepository<Task, UUID> {
 
     List<Task> findByTaskGroupId(UUID TaskGrupId);
 
+    List<Task> findByTaskGroupIdOrderByPositionAsc(UUID taskGroupId);
+
     void deleteById(UUID id);
 
 }

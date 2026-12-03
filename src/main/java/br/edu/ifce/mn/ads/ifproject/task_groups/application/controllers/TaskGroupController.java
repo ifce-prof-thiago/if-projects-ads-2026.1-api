@@ -5,9 +5,12 @@ import br.edu.ifce.mn.ads.ifproject.task_groups.domain.usecases.create.ICreateCo
 import br.edu.ifce.mn.ads.ifproject.task_groups.domain.usecases.delete.IDeleteColumn;
 import br.edu.ifce.mn.ads.ifproject.task_groups.domain.usecases.move.IMoveColumn;
 import br.edu.ifce.mn.ads.ifproject.task_groups.domain.usecases.update.IRenameColumn;
+import br.edu.ifce.mn.ads.ifproject.task_groups.infra.repositories.ITaskGroupRepository;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
+import java.util.List;
+import br.edu.ifce.mn.ads.ifproject.task_groups.application.dto.TaskGroupResponse;
 
 @RestController
 @RequestMapping("/api/v1/task-groups")
@@ -18,13 +21,17 @@ public class TaskGroupController {
     private final IRenameColumn renameColumn;
     private final IDeleteColumn deleteColumn;
     private final IMoveColumn moveColumn;
+    private final ITaskGroupRepository taskGroupRepository;
 
-    public TaskGroupController(IArchiveTask archiveTask, ICreateColumn createColumn, IRenameColumn renameColumn, IDeleteColumn deleteColumn, IMoveColumn moveColumn) {
+    public TaskGroupController(IArchiveTask archiveTask, ICreateColumn createColumn, IRenameColumn renameColumn,
+                               IDeleteColumn deleteColumn, IMoveColumn moveColumn,
+                               ITaskGroupRepository taskGroupRepository) {
         this.archiveTask = archiveTask;
         this.createColumn = createColumn;
         this.renameColumn = renameColumn;
         this.deleteColumn = deleteColumn;
         this.moveColumn = moveColumn;
+        this.taskGroupRepository = taskGroupRepository;
     }
 
     @PatchMapping("{task_group_id}/archive")
@@ -39,6 +46,11 @@ public class TaskGroupController {
             @RequestBody ICreateColumn.CreateColumnInput input
     ){
         return createColumn.execute(input);
+    }
+
+    @GetMapping("/board/{boardId}")
+    public List<TaskGroupResponse> findByBoard(@PathVariable UUID boardId) {
+        return taskGroupRepository.findByBoardId(boardId);
     }
     @PatchMapping("{task_group_id}/rename")
     public IRenameColumn.RenameColumnOutput patch(

@@ -4,6 +4,7 @@ import br.edu.ifce.mn.ads.ifproject.boards.domain.usecases.commands.create.ICrea
 import br.edu.ifce.mn.ads.ifproject.boards.domain.usecases.commands.findBoardsByProject.IFindBoardsByProject;
 import br.edu.ifce.mn.ads.ifproject.boards.domain.usecases.commands.read.IReadBoard;
 import br.edu.ifce.mn.ads.ifproject.boards.domain.usecases.commands.update.IUpdateBoard;
+import br.edu.ifce.mn.ads.ifproject.boards.domain.usecases.commands.archive.IArchiveBoard;
 
 import java.util.List;
 import java.util.UUID;
@@ -25,4 +26,6 @@ public interface IBoardRepository {
 
     UUID duplicateBoardData(UUID originalBoardId, String newName);
     void duplicateTaskGroups(UUID originalBoardId, UUID newBoardId);
+
+    IArchiveBoard.ArchiveBoardOutput archive(UUID boardId);
 }

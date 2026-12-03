@@ -2,10 +2,12 @@ package br.edu.ifce.mn.ads.ifproject.task_groups.infra.repositories;
 
 import br.edu.ifce.mn.ads.ifproject.task_groups.domain.usecases.create.ICreateColumn;
 import br.edu.ifce.mn.ads.ifproject.task_groups.domain.usecases.update.IRenameColumn;
+import br.edu.ifce.mn.ads.ifproject.task_groups.application.dto.TaskGroupResponse;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 import java.util.UUID;
+import java.util.List;
 
 @Component
 public class TaskGroupRepository implements  ITaskGroupRepository{
@@ -127,6 +129,25 @@ public class TaskGroupRepository implements  ITaskGroupRepository{
                 .param(newPosition)
                 .param(oldPosition)
                 .update();
+    }
+
+    @Override
+    public List<TaskGroupResponse> findByBoardId(UUID boardId) {
+        return db.sql("""
+                        SELECT id, board_id, name, position, is_archived
+                        FROM task_groups
+                        WHERE board_id = ?
+                        ORDER BY position, created_at
+                        """)
+                .param(boardId)
+                .query((rs, rowNum) -> new TaskGroupResponse(
+                        rs.getObject("id", UUID.class),
+                        rs.getObject("board_id", UUID.class),
+                        rs.getString("name"),
+                        rs.getInt("position"),
+                        rs.getBoolean("is_archived")
+                ))
+                .list();
     }
 
 
